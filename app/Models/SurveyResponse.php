@@ -5,16 +5,35 @@ namespace App\Models;
 use App\Support\SurveyCatalog;
 use Database\Factories\SurveyResponseFactory;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Guarded(['id'])]
+#[Guarded(['id', 'uuid'])]
 class SurveyResponse extends Model
 {
     /** @use HasFactory<SurveyResponseFactory> */
-    use HasFactory;
+    use HasFactory, HasUuids;
+
+    /**
+     * Only the public `uuid` column is auto-generated; `id` stays the internal auto-increment key.
+     *
+     * @return list<string>
+     */
+    public function uniqueIds(): array
+    {
+        return ['uuid'];
+    }
+
+    /**
+     * Route model binding and generated URLs use the non-guessable UUID.
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
 
     /**
      * Survey answer columns an interviewer may change; every change to these is written to the edit history.

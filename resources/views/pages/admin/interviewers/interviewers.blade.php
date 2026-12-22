@@ -18,43 +18,58 @@
     </div>
 
     @if ($showForm)
-        <div class="card" wire:key="interviewer-form">
-            <div class="card-header">
-                <div>
-                    <h2 class="card-title">{{ $editingId ? 'Edit Interviewer' : 'Add Interviewer' }}</h2>
-                    <p class="card-sub">Interviewers sign in to the field app with their mobile number (or email) and password.</p>
+        <div class="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4" wire:key="interviewer-modal"
+             role="dialog" aria-modal="true" aria-labelledby="iv-modal-title"
+             x-data x-init="$nextTick(() => $el.querySelector('#iv-name')?.focus())" x-on:keydown.escape.window="$wire.cancel()">
+            <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" wire:click="cancel"></div>
+
+            <div class="relative w-full max-w-lg rounded-t-2xl bg-white shadow-xl sm:rounded-2xl">
+                <div class="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+                    <div>
+                        <h2 id="iv-modal-title" class="text-base font-semibold text-slate-900">{{ $editingId ? 'Edit Interviewer' : 'Add Interviewer' }}</h2>
+                        <p class="card-sub mt-0.5">They sign in to the field app with their mobile number (or email) and password.</p>
+                    </div>
+                    <button type="button" wire:click="cancel" class="-mt-1 -mr-1 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600" aria-label="Close">
+                        <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+                    </button>
                 </div>
+
+                <form wire:submit="save">
+                    <div class="space-y-4 px-5 py-5">
+                        <div>
+                            <label class="label" for="iv-name">Full name <span class="req">*</span></label>
+                            <input id="iv-name" type="text" wire:model="name" class="input" maxlength="100">
+                            @error('name') <p class="field-error">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label class="label" for="iv-phone">Mobile number <span class="req">*</span></label>
+                            <input id="iv-phone" type="tel" inputmode="numeric" wire:model="phone" class="input" placeholder="10-digit mobile">
+                            @error('phone') <p class="field-error">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label class="label" for="iv-email">Email <span class="text-xs font-normal text-slate-400">(optional)</span></label>
+                            <input id="iv-email" type="email" wire:model="email" class="input" placeholder="name@example.com">
+                            @error('email') <p class="field-error">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label class="label" for="iv-password">Password @unless ($editingId)<span class="req">*</span>@endunless</label>
+                            <input id="iv-password" type="text" wire:model="password" class="input" autocomplete="new-password" placeholder="{{ $editingId ? 'Leave blank to keep current password' : 'Minimum 6 characters' }}">
+                            @error('password') <p class="field-error">{{ $message }}</p> @enderror
+                        </div>
+                        <label class="flex items-center gap-3 rounded-xl bg-slate-50 px-3.5 py-3">
+                            <input type="checkbox" wire:model="is_active" class="size-4 accent-brand-600">
+                            <span class="text-sm text-slate-700"><span class="font-medium">Active</span> — inactive interviewers cannot sign in or submit surveys.</span>
+                        </label>
+                    </div>
+                    <div class="flex justify-end gap-3 border-t border-slate-100 bg-slate-50/60 px-5 py-4 sm:rounded-b-2xl">
+                        <button type="button" wire:click="cancel" class="btn-secondary">Cancel</button>
+                        <button type="submit" class="btn-primary" wire:loading.attr="disabled" wire:target="save">
+                            <span wire:loading.remove wire:target="save">{{ $editingId ? 'Save Changes' : 'Add Interviewer' }}</span>
+                            <span wire:loading wire:target="save">Saving…</span>
+                        </button>
+                    </div>
+                </form>
             </div>
-            <form wire:submit="save" class="grid gap-4 p-5 sm:grid-cols-2">
-                <div>
-                    <label class="label" for="iv-name">Full name <span class="req">*</span></label>
-                    <input id="iv-name" type="text" wire:model="name" class="input" maxlength="100">
-                    @error('name') <p class="field-error">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label class="label" for="iv-phone">Mobile number <span class="req">*</span></label>
-                    <input id="iv-phone" type="tel" inputmode="numeric" wire:model="phone" class="input" placeholder="10-digit mobile">
-                    @error('phone') <p class="field-error">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label class="label" for="iv-email">Email <span class="text-xs font-normal text-slate-400">(optional)</span></label>
-                    <input id="iv-email" type="email" wire:model="email" class="input" placeholder="name@example.com">
-                    @error('email') <p class="field-error">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label class="label" for="iv-password">Password @unless ($editingId)<span class="req">*</span>@endunless</label>
-                    <input id="iv-password" type="text" wire:model="password" class="input" autocomplete="new-password" placeholder="{{ $editingId ? 'Leave blank to keep current password' : 'Minimum 6 characters' }}">
-                    @error('password') <p class="field-error">{{ $message }}</p> @enderror
-                </div>
-                <label class="flex items-center gap-3 sm:col-span-2">
-                    <input type="checkbox" wire:model="is_active" class="size-4 accent-brand-600">
-                    <span class="text-sm text-slate-700"><span class="font-medium">Active</span> — inactive interviewers cannot sign in or submit surveys.</span>
-                </label>
-                <div class="flex gap-3 sm:col-span-2">
-                    <button type="submit" class="btn-primary" wire:loading.attr="disabled">{{ $editingId ? 'Save Changes' : 'Add Interviewer' }}</button>
-                    <button type="button" wire:click="cancel" class="btn-secondary">Cancel</button>
-                </div>
-            </form>
         </div>
     @endif
 

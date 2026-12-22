@@ -118,6 +118,30 @@ test('interviewer cannot view or edit another interviewers entry', function () {
     $this->actingAs(User::factory()->create())
         ->get(route('entries.edit', $entry))->assertForbidden();
     $this->get(route('entries.show', $entry))->assertForbidden();
+    $this->get(route('entries.photo', $entry))->assertForbidden();
+});
+
+test('interviewer cannot save changes to another interviewers entry', function () {
+    $entry = SurveyResponse::factory()->create(['business_name' => 'Original']);
+
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test('pages::field.survey-form', ['entry' => $entry])->assertForbidden();
+
+    expect($entry->fresh()->business_name)->toBe('Original')
+        ->and($entry->edits()->count())->toBe(0);
+});
+
+test('entry urls use the uuid, not the sequential id', function () {
+    $interviewer = User::factory()->create();
+    $entry = SurveyResponse::factory()->for($interviewer)->create();
+
+    expect($entry->uuid)->toBeString()->toHaveLength(36)
+        ->and(route('entries.show', $entry))->toEndWith('/my-entries/'.$entry->uuid);
+
+    $this->actingAs($interviewer);
+    $this->get('/my-entries/'.$entry->id)->assertNotFound();
+    $this->get('/my-entries/'.$entry->uuid)->assertOk();
 });
 
 test('my entries lists only the interviewers own entries', function () {
@@ -135,7 +159,7 @@ test('there is no route to delete an entry', function () {
     $interviewer = User::factory()->create();
     $entry = SurveyResponse::factory()->for($interviewer)->create();
 
-    $this->actingAs($interviewer)->delete('/my-entries/'.$entry->id)->assertStatus(405);
+    $this->actingAs($interviewer)->delete('/my-entries/'.$entry->uuid)->assertStatus(405);
     expect(SurveyResponse::count())->toBe(1);
 });
 

@@ -4,6 +4,7 @@ use App\Livewire\Forms\SurveyForm;
 use App\Models\SurveyResponse;
 use App\Services\SurveyEntryService;
 use App\Support\SurveyCatalog;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -76,7 +77,7 @@ new #[Layout('layouts::field')] class extends Component
             throw $e;
         }
 
-        $user = auth()->user();
+        $user = Auth::user();
 
         if ($this->entry) {
             Gate::authorize('update', $this->entry);
