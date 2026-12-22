@@ -1,0 +1,8 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home4/growtfce/survey.techonika.in/
+    - /bin/cp -R * $DEPLOYPATH 
+
+
+    
