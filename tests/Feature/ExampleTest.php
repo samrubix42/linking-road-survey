@@ -1,7 +1,7 @@
 <?php
 
-test('the application returns a successful response', function () {
-    $response = $this->get('/');
-
-    $response->assertStatus(200);
+test('the home page redirects to the interviewer sign in', function () {
+    $this->get('/')->assertRedirect('/login');
+    $this->get('/login')->assertOk()->assertSee('Interviewer Sign In');
+    $this->get('/admin/login')->assertOk()->assertSee('Admin Sign In');
 });

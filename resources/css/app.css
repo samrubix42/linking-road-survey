@@ -4,6 +4,210 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Instrument Sans', 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* LinkingRoad purple (from logo) */
+    --color-brand-50: #f5f2fd;
+    --color-brand-100: #ebe4fb;
+    --color-brand-200: #d6c9f6;
+    --color-brand-300: #b8a1ee;
+    --color-brand-400: #9572e3;
+    --color-brand-500: #7748d6;
+    --color-brand-600: #6233c0;
+    --color-brand-700: #5228a1;
+    --color-brand-800: #432285;
+    --color-brand-900: #2c1659;
+
+    /* LinkingRoad pink accent + Techonika yellow */
+    --color-accent-500: #e8479c;
+    --color-accent-600: #cf3285;
+    --color-sun-400: #f7c600;
+}
+
+@layer base {
+    body {
+        @apply bg-slate-50 text-slate-800 antialiased;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .card,
+    .kpi {
+        @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)];
+    }
+
+    .card-header {
+        @apply flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4;
+    }
+
+    .card-title {
+        @apply text-[15px] font-semibold text-slate-900;
+    }
+
+    .card-sub {
+        @apply text-xs text-slate-500;
+    }
+
+    .label {
+        @apply mb-1.5 block text-sm font-medium text-slate-700;
+    }
+
+    .req {
+        @apply ml-0.5 text-accent-600;
+    }
+
+    .hint {
+        @apply mt-1 text-xs text-slate-500;
+    }
+
+    .input {
+        @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-slate-900 shadow-sm transition outline-none placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-100;
+    }
+
+    .input-sm {
+        @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
+    }
+
+    .btn,
+    .btn-primary,
+    .btn-secondary,
+    .btn-ghost {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:ring-4 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .btn-primary {
+        @apply bg-brand-600 text-white shadow-sm hover:bg-brand-700 focus:ring-brand-200;
+    }
+
+    .btn-secondary {
+        @apply border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus:ring-slate-200;
+    }
+
+    .btn-ghost {
+        @apply text-slate-600 hover:bg-slate-100 focus:ring-slate-200;
+    }
+
+    .btn-sm {
+        @apply rounded-lg px-3 py-1.5 text-xs;
+    }
+
+    .badge,
+    .badge-green,
+    .badge-gray,
+    .badge-brand,
+    .badge-amber,
+    .badge-rose,
+    .badge-blue {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+    }
+
+    .badge-green {
+        @apply bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/15;
+    }
+
+    .badge-gray {
+        @apply bg-slate-100 text-slate-600 ring-1 ring-slate-500/15;
+    }
+
+    .badge-brand {
+        @apply bg-brand-50 text-brand-700 ring-1 ring-brand-600/15;
+    }
+
+    .badge-amber {
+        @apply bg-amber-50 text-amber-700 ring-1 ring-amber-600/20;
+    }
+
+    .badge-rose {
+        @apply bg-rose-50 text-rose-700 ring-1 ring-rose-600/15;
+    }
+
+    .badge-blue {
+        @apply bg-sky-50 text-sky-700 ring-1 ring-sky-600/15;
+    }
+
+    .table {
+        @apply w-full text-left text-sm;
+    }
+
+    .table th {
+        @apply border-b border-slate-200 bg-slate-50/70 px-4 py-2.5 text-xs font-semibold tracking-wide text-slate-500 uppercase;
+    }
+
+    .table td {
+        @apply border-b border-slate-100 px-4 py-3 align-middle text-slate-700;
+    }
+
+    .table tbody tr:hover td {
+        @apply bg-slate-50/60;
+    }
+
+    .nav-link {
+        @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900;
+    }
+
+    .nav-link.active {
+        @apply bg-brand-50 text-brand-700;
+    }
+
+    /* Survey form option chips (radio / checkbox) */
+    .chip {
+        @apply relative flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-[15px] leading-snug text-slate-700 transition select-none hover:border-brand-300;
+    }
+
+    .chip input {
+        @apply mt-0.5 size-4 shrink-0 accent-brand-600;
+    }
+
+    .chip:has(input:checked) {
+        @apply border-brand-500 bg-brand-50 text-brand-900 ring-1 ring-brand-500;
+    }
+
+    .chip:has(input:disabled) {
+        @apply cursor-not-allowed opacity-50;
+    }
+
+    .q-block {
+        @apply border-t border-slate-100 pt-5;
+    }
+
+    .q-title {
+        @apply text-[15px] font-semibold text-slate-900;
+    }
+
+    .q-prompt {
+        @apply mt-0.5 mb-3 text-sm text-slate-500;
+    }
+
+    .section-head {
+        @apply flex items-center gap-3 border-b border-slate-100 px-5 py-4;
+    }
+
+    .section-num {
+        @apply flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white;
+    }
+
+    .field-error {
+        @apply mt-1.5 text-xs font-medium text-rose-600;
+    }
+
+    .kpi {
+        @apply p-4;
+    }
+
+    .kpi-label {
+        @apply text-xs font-medium text-slate-500;
+    }
+
+    .kpi-value {
+        @apply mt-1 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums;
+    }
+
+    .kpi-foot {
+        @apply mt-1 text-xs text-slate-500;
+    }
 }

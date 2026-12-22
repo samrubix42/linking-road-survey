@@ -2,24 +2,34 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Seed the admin account from ADMIN_NAME / ADMIN_EMAIL / ADMIN_PASSWORD in .env.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $email = strtolower((string) env('ADMIN_EMAIL', 'admin@techonika.com'));
+        $password = (string) env('ADMIN_PASSWORD', '');
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        if ($password === '') {
+            $password = Str::password(14, symbols: false);
+            $this->command?->warn("ADMIN_PASSWORD not set — generated admin password: {$password}");
+        }
+
+        User::updateOrCreate(
+            ['email' => $email],
+            [
+                'name' => (string) env('ADMIN_NAME', 'Techonika Admin'),
+                'role' => UserRole::Admin,
+                'is_active' => true,
+                'password' => $password,
+            ],
+        );
     }
 }
