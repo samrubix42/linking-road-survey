@@ -8,6 +8,7 @@
     <div class="mb-8 flex justify-center">
         <x-brand size="lg" />
     </div>
+    <x-install-app class="mb-4" />
     {{ $slot }}
     <p class="mt-8 text-center text-xs text-slate-400">MSME Field Market Research · All times in IST (Asia/Kolkata)</p>
 </main>

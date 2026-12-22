@@ -3,7 +3,7 @@
  * Pages and Livewire requests always go to the network (survey data must be live);
  * only static assets are cached, and an offline page is shown when there is no connection.
  */
-const CACHE = 'lr-survey-v1';
+const CACHE = 'lr-survey-v2';
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [OFFLINE_URL, '/images/icon-192.png', '/images/techonika-logo.png', '/images/linkingroad-logo.png'];
 

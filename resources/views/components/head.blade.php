@@ -17,6 +17,16 @@
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
     }
+    // Keep Chrome's install prompt so the "Install App" button can show it later.
+    window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        window.deferredInstallPrompt = event;
+        window.dispatchEvent(new CustomEvent('install-available'));
+    });
+    window.addEventListener('appinstalled', () => {
+        window.deferredInstallPrompt = null;
+        window.dispatchEvent(new CustomEvent('install-done'));
+    });
 </script>
 @fonts
 @vite(['resources/css/app.css', 'resources/js/app.js'])

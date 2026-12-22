@@ -38,6 +38,7 @@
 
 <main class="mx-auto w-full max-w-3xl px-4 py-5 sm:py-8">
     <x-flash class="mb-5" />
+    <x-install-app class="mb-5" />
     {{ $slot }}
 </main>
 
