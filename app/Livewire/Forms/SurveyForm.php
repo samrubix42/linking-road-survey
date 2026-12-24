@@ -19,6 +19,8 @@ class SurveyForm extends Form
 
     public string $owner_name = '';
 
+    public string $owner_mobile_prefix = '91';
+
     public string $owner_mobile = '';
 
     public string $business_category = '';
@@ -98,7 +100,8 @@ class SurveyForm extends Form
             'survey_date' => ['required', 'date', 'before_or_equal:today'],
             'business_name' => ['required', 'string', 'max:160'],
             'owner_name' => ['required', 'string', 'max:120'],
-            'owner_mobile' => ['required', 'regex:/^[6-9][0-9]{9}$/'],
+            'owner_mobile_prefix' => ['required', Rule::in(['91', '0'])],
+            'owner_mobile' => ['required', 'regex:/^[0-9]{12}$/'],
             'business_category' => ['required', Rule::in(array_keys(SurveyCatalog::categories()))],
             'city' => ['required', Rule::in(array_keys(SurveyCatalog::cities()))],
             'hub_area' => ['required', 'string', 'max:150'],
@@ -139,7 +142,8 @@ class SurveyForm extends Form
     protected function messages(): array
     {
         return [
-            'owner_mobile.regex' => 'Enter a valid 10-digit Indian mobile number.',
+            'owner_mobile.regex' => 'Enter a 12-digit number (e.g. 919830012345).',
+            'owner_mobile_prefix.in' => 'Choose +91 or 0 as the prefix.',
             'beta_whatsapp_number.regex' => 'Enter a valid 10-digit Indian mobile number.',
             'q7_top_features.max' => 'Select up to 2 features.',
             'survey_date.before_or_equal' => 'Survey date cannot be in the future.',
@@ -176,6 +180,7 @@ class SurveyForm extends Form
             'gps_lat' => $entry->gps_lat !== null ? (string) $entry->gps_lat : null,
             'gps_lng' => $entry->gps_lng !== null ? (string) $entry->gps_lng : null,
             'gps_accuracy' => $entry->gps_accuracy !== null ? (string) $entry->gps_accuracy : null,
+            'owner_mobile' => strlen((string) $entry->owner_mobile) === 10 ? '91'.$entry->owner_mobile : (string) $entry->owner_mobile,
         ]);
     }
 
@@ -186,7 +191,7 @@ class SurveyForm extends Form
      */
     public function attributesForSave(): array
     {
-        $this->owner_mobile = (string) PhoneNumber::normalize($this->owner_mobile);
+        $this->owner_mobile = preg_replace('/\D+/', '', $this->owner_mobile) ?? '';
         $this->beta_whatsapp_number = (string) PhoneNumber::normalize($this->beta_whatsapp_number);
 
         if (in_array('F', $this->q7_top_features, true)) {

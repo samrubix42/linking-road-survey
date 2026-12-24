@@ -11,8 +11,8 @@
                 </p>
             </div>
             <div class="flex gap-2">
-                <a href="tel:+91{{ $entry->owner_mobile }}" class="btn-secondary btn-sm">Call</a>
-                <a href="https://wa.me/91{{ $entry->activeWhatsappNumber() }}" target="_blank" rel="noopener" class="btn-secondary btn-sm">WhatsApp</a>
+                <a href="tel:+{{ $entry->ownerDialNumber() }}" class="btn-secondary btn-sm">Call</a>
+                <a href="https://wa.me/{{ $entry->activeWhatsappNumber() }}" target="_blank" rel="noopener" class="btn-secondary btn-sm">WhatsApp</a>
             </div>
         </div>
     </div>

@@ -96,9 +96,24 @@ class SurveyResponse extends Model
         return SurveyCatalog::formatValue($field, $this->getAttribute($field), $this->q6_track);
     }
 
+    /**
+     * The number with its country code, ready for tel: and wa.me links (older entries stored only 10 digits).
+     */
+    public static function dialNumber(?string $number): string
+    {
+        $number = (string) $number;
+
+        return strlen($number) === 10 ? '91'.$number : $number;
+    }
+
+    public function ownerDialNumber(): string
+    {
+        return self::dialNumber($this->owner_mobile);
+    }
+
     public function activeWhatsappNumber(): string
     {
-        return $this->beta_whatsapp_number ?: $this->owner_mobile;
+        return self::dialNumber($this->beta_whatsapp_number ?: $this->owner_mobile);
     }
 
     public function mapsUrl(): ?string

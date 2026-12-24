@@ -27,7 +27,7 @@
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
                         <div class="truncate font-semibold text-slate-900">{{ $entry->business_name }}</div>
-                        <div class="mt-0.5 truncate text-sm text-slate-500">{{ $entry->owner_name }} · +91 {{ $entry->owner_mobile }}</div>
+                        <div class="mt-0.5 truncate text-sm text-slate-500">{{ $entry->owner_name }} · +{{ $entry->ownerDialNumber() }}</div>
                     </div>
                     <span class="shrink-0 text-xs font-medium text-slate-400">{{ $entry->reference_code }}</span>
                 </div>

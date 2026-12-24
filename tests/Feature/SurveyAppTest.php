@@ -78,7 +78,7 @@ test('interviewer submits a survey', function () {
 
     $entry = SurveyResponse::sole();
     expect($entry->user_id)->toBe($interviewer->id)
-        ->and($entry->owner_mobile)->toBe('9830012345')
+        ->and($entry->owner_mobile)->toBe('919830012345')
         ->and($entry->q6_track)->toBe('product')
         ->and($entry->q7_top_features)->toBe(['A', 'C']);
 });
@@ -161,6 +161,52 @@ test('there is no route to delete an entry', function () {
 
     $this->actingAs($interviewer)->delete('/my-entries/'.$entry->uuid)->assertStatus(405);
     expect(SurveyResponse::count())->toBe(1);
+});
+
+test('owner number must be exactly 12 digits', function (string $number) {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test('pages::field.survey-form')
+        ->set(validSurveyForm())
+        ->set('form.owner_mobile', $number)
+        ->call('save')
+        ->assertHasErrors('form.owner_mobile');
+
+    expect(SurveyResponse::count())->toBe(0);
+})->with(['10 digits' => '9830012345', '11 digits' => '09830012345', '13 digits' => '9198300123456']);
+
+test('owner number is saved as the 12 digits typed', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test('pages::field.survey-form')
+        ->set(validSurveyForm())
+        ->set('form.owner_mobile_prefix', '0')
+        ->set('form.owner_mobile', '0332 2334 4556')
+        ->call('save')
+        ->assertHasNoErrors(['form.owner_mobile', 'form.owner_mobile_prefix']);
+
+    expect(SurveyResponse::sole()->owner_mobile)->toBe('033223344556');
+});
+
+test('owner number prefix must be +91 or 0', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test('pages::field.survey-form')
+        ->set(validSurveyForm())
+        ->set('form.owner_mobile_prefix', '44')
+        ->call('save')
+        ->assertHasErrors('form.owner_mobile_prefix');
+});
+
+test('editing an older entry pads its 10-digit number to 12 digits', function () {
+    $interviewer = User::factory()->create();
+    $entry = SurveyResponse::factory()->for($interviewer)->create(['owner_mobile' => '9830012345']);
+    $this->actingAs($interviewer);
+
+    Livewire::test('pages::field.survey-form', ['entry' => $entry])
+        ->assertSet('form.owner_mobile', '919830012345');
+
+    expect($entry->ownerDialNumber())->toBe('919830012345');
 });
 
 test('admin can add and deactivate an interviewer', function () {

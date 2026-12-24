@@ -63,9 +63,16 @@
                 <div>
                     <label class="label" for="owner_mobile">{{ $t('ui.lbl_owner_mobile') }} <span class="req">*</span></label>
                     <div class="flex">
-                        <span class="inline-flex items-center rounded-l-xl border border-r-0 border-slate-300 bg-slate-50 px-3 text-sm text-slate-500">+91</span>
-                        <input id="owner_mobile" type="tel" inputmode="numeric" maxlength="14" wire:model="form.owner_mobile" class="input rounded-l-none" placeholder="98XXXXXXXX">
+                        <select wire:model="form.owner_mobile_prefix" aria-label="Mobile prefix"
+                                class="shrink-0 rounded-l-xl border border-r-0 border-slate-300 bg-slate-50 px-2.5 text-sm text-slate-700 outline-none focus:border-brand-500">
+                            <option value="91">+91</option>
+                            <option value="0">0</option>
+                        </select>
+                        <input id="owner_mobile" type="tel" inputmode="numeric" maxlength="16" pattern="[0-9]{12}"
+                               x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 12)"
+                               wire:model="form.owner_mobile" class="input rounded-l-none" placeholder="919830012345">
                     </div>
+                    @error('form.owner_mobile_prefix') <p class="field-error">{{ $message }}</p> @enderror
                     <p class="hint">{{ $t('ui.hint_mobile') }}</p>
                     @error('form.owner_mobile') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
